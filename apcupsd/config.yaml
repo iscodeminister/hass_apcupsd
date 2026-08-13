@@ -1,5 +1,5 @@
 name: APCUPSD
-version: "0.1.1"
+version: "0.1.2"
 slug: apcupsd
 description: Monitor an APC UPS over USB or an APCUPSD network server
 url: https://github.com/iscodeminister/hass_apcupsd/tree/main/apcupsd

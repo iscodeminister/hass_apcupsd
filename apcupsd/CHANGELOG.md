@@ -2,6 +2,10 @@
 
 All notable changes to this App are documented in this file.
 
+## 0.1.2
+
+- Decode Home Assistant metadata outputs before constructing image names and tags.
+
 ## 0.1.1
 
 - Fix the release workflow so container images are published to GHCR.
