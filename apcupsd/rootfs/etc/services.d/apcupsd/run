@@ -1,0 +1,13 @@
+#!/usr/bin/with-contenv bashio
+
+set -o errexit
+set -o nounset
+set -o pipefail
+
+readonly APCUPSD_CONFIG_PATH="/run/apcupsd/apcupsd.conf"
+export APCUPSD_CONFIG_PATH
+
+/usr/bin/apcupsd-config
+
+bashio::log.info "Starting APCUPSD"
+exec /sbin/apcupsd -b -f "${APCUPSD_CONFIG_PATH}" -P /run/apcupsd/apcupsd.pid

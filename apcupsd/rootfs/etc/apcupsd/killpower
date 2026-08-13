@@ -1,0 +1,4 @@
+#!/bin/sh
+
+# Prevent APCUPSD's event dispatcher from cutting power to the UPS outputs.
+exit 99

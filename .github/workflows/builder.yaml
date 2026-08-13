@@ -1,0 +1,73 @@
+name: Builder
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - apcupsd/**
+      - .github/workflows/build-app.yaml
+      - .github/workflows/builder.yaml
+  push:
+    branches:
+      - main
+    paths:
+      - apcupsd/**
+
+concurrency:
+  group: builder-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Build APCUPSD
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/build-app.yaml
+    with:
+      app: apcupsd
+      publish: false
+
+  version:
+    name: Validate release version
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Require a new App version
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          current_version="$(ruby -e 'require "yaml"; puts YAML.load_file("apcupsd/config.yaml").fetch("version")')"
+          previous_version=""
+
+          if git cat-file -e "${BEFORE_SHA}:apcupsd/config.yaml" 2>/dev/null; then
+            previous_version="$(git show "${BEFORE_SHA}:apcupsd/config.yaml" | ruby -e 'require "yaml"; puts YAML.safe_load(STDIN.read).fetch("version")')"
+          fi
+
+          if [[ "${current_version}" == "${previous_version}" ]]; then
+            echo "App content changed without a version bump (${current_version})." >&2
+            exit 1
+          fi
+
+  publish:
+    name: Publish APCUPSD
+    if: github.event_name == 'push'
+    needs: version
+    permissions:
+      contents: read
+      id-token: write
+      packages: write
+    uses: ./.github/workflows/build-app.yaml
+    with:
+      app: apcupsd
+      publish: true
+    secrets: inherit

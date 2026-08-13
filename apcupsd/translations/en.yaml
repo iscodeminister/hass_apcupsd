@@ -1,0 +1,18 @@
+configuration:
+  connection_mode:
+    name: Connection mode
+    description: Connect directly over USB or to another APCUPSD Network Information Server.
+  network_host:
+    name: Network host
+    description: Hostname or IPv4 address of the upstream APCUPSD server. Required in network mode; do not include a port.
+  network_port:
+    name: Network port
+    description: TCP port of the upstream APCUPSD server.
+  ups_name:
+    name: UPS name
+    description: Short name reported by APCUPSD for this UPS.
+  poll_interval:
+    name: Poll interval
+    description: Seconds between status requests to an upstream APCUPSD server.
+network:
+  3551/tcp: APCUPSD Network Information Server
