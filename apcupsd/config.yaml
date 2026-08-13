@@ -1,5 +1,5 @@
 name: APCUPSD
-version: "0.1.0"
+version: "0.1.1"
 slug: apcupsd
 description: Monitor an APC UPS over USB or an APCUPSD network server
 url: https://github.com/iscodeminister/hass_apcupsd/tree/main/apcupsd
@@ -7,16 +7,13 @@ arch:
   - aarch64
   - amd64
 startup: services
-boot: auto
 stage: experimental
 init: false
-timeout: 10
 usb: true
 ports:
   3551/tcp: 3551
 ports_description:
   3551/tcp: APCUPSD Network Information Server
-watchdog: tcp://[HOST]:[PORT:3551]
 options:
   connection_mode: usb
   network_host: ""

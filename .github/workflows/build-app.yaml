@@ -122,3 +122,9 @@ jobs:
             ${{ needs.prepare.outputs.version }}
             latest
           registry-prefix: ${{ needs.prepare.outputs.registry_prefix }}
+
+      - name: Make container package public
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PACKAGE_NAME: ${{ needs.prepare.outputs.image_name }}
+        run: gh api --method PATCH "/user/packages/container/${PACKAGE_NAME}" -f visibility=public
