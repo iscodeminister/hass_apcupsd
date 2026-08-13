@@ -1,0 +1,5 @@
+#!/bin/sh
+
+# This App monitors UPS state only. Never allow apccontrol to power off the
+# container or Home Assistant host. Exit 99 suppresses apccontrol's fallback.
+exit 99

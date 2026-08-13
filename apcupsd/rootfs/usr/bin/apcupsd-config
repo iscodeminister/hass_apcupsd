@@ -1,0 +1,76 @@
+#!/usr/bin/with-contenv bashio
+
+set -o errexit
+set -o nounset
+set -o pipefail
+
+readonly CONFIG_PATH="${APCUPSD_CONFIG_PATH:-/run/apcupsd/apcupsd.conf}"
+
+connection_mode="$(bashio::config 'connection_mode')"
+ups_name="$(bashio::config 'ups_name')"
+
+case "${connection_mode}" in
+    usb)
+        ups_cable="usb"
+        ups_type="usb"
+        device=""
+        ;;
+    network)
+        network_host="$(bashio::config 'network_host')"
+        network_port="$(bashio::config 'network_port')"
+        poll_interval="$(bashio::config 'poll_interval')"
+
+        if ! bashio::var.has_value "${network_host}"; then
+            bashio::exit.nok "The network_host option is required in network mode"
+        fi
+
+        if [[ ! "${network_host}" =~ ^[A-Za-z0-9.-]+$ ]]; then
+            bashio::exit.nok "The network_host option must be a hostname or IPv4 address without a port"
+        fi
+
+        ups_cable="ether"
+        ups_type="net"
+        device="${network_host}:${network_port}"
+        ;;
+    *)
+        bashio::exit.nok "Unsupported connection mode: ${connection_mode}"
+        ;;
+esac
+
+install -d -m 0755 "$(dirname "${CONFIG_PATH}")"
+
+{
+    printf 'UPSNAME %s\n' "${ups_name}"
+    printf 'UPSCABLE %s\n' "${ups_cable}"
+    printf 'UPSTYPE %s\n' "${ups_type}"
+    printf 'DEVICE %s\n' "${device}"
+
+    if [[ "${connection_mode}" == "network" ]]; then
+        printf 'POLLTIME %s\n' "${poll_interval}"
+    fi
+
+    cat <<'EOF'
+LOCKFILE /run/apcupsd
+SCRIPTDIR /etc/apcupsd
+PWRFAILDIR /run/apcupsd
+NOLOGINDIR /run/apcupsd
+UPSCLASS standalone
+UPSMODE disable
+NETSERVER on
+NISIP 0.0.0.0
+NISPORT 3551
+EVENTSFILE /data/apcupsd.events
+EVENTSFILEMAX 10
+ONBATTERYDELAY 6
+BATTERYLEVEL 0
+MINUTES 0
+TIMEOUT 0
+ANNOY 300
+ANNOYDELAY 60
+NOLOGON disable
+KILLDELAY 0
+EOF
+} > "${CONFIG_PATH}"
+
+chmod 0600 "${CONFIG_PATH}"
+bashio::log.info "Generated APCUPSD configuration for ${connection_mode} mode"

@@ -1,0 +1,32 @@
+name: APCUPSD
+version: "0.1.0"
+slug: apcupsd
+description: Monitor an APC UPS over USB or an APCUPSD network server
+url: https://github.com/iscodeminister/hass_apcupsd/tree/main/apcupsd
+arch:
+  - aarch64
+  - amd64
+startup: services
+boot: auto
+stage: experimental
+init: false
+timeout: 10
+usb: true
+ports:
+  3551/tcp: 3551
+ports_description:
+  3551/tcp: APCUPSD Network Information Server
+watchdog: tcp://[HOST]:[PORT:3551]
+options:
+  connection_mode: usb
+  network_host: ""
+  network_port: 3551
+  ups_name: UPS
+  poll_interval: 10
+schema:
+  connection_mode: list(usb|network)
+  network_host: match(^[A-Za-z0-9.-]*$)
+  network_port: port
+  ups_name: match(^[A-Za-z0-9_-]{1,8}$)
+  poll_interval: int(1,300)
+image: ghcr.io/iscodeminister/hass-apcupsd

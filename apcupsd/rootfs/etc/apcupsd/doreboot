@@ -1,0 +1,4 @@
+#!/bin/sh
+
+# Prevent APCUPSD's event dispatcher from rebooting the container or host.
+exit 99
