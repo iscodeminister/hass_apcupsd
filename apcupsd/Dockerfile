@@ -13,6 +13,9 @@ RUN chmod 0755 \
     /etc/services.d/apcupsd/run \
     /usr/bin/apcupsd-config
 
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+    CMD nc -z 127.0.0.1 3551 || exit 1
+
 LABEL \
     org.opencontainers.image.title="Home Assistant App: APCUPSD" \
     org.opencontainers.image.description="Monitor an APC UPS over USB or an APCUPSD network server" \

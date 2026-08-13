@@ -4,9 +4,11 @@ set -o errexit
 set -o nounset
 set -o pipefail
 
-readonly ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+readonly ROOT_DIR
 readonly GENERATOR="${ROOT_DIR}/apcupsd/rootfs/usr/bin/apcupsd-config"
-readonly TEST_DIR="$(mktemp -d)"
+TEST_DIR="$(mktemp -d)"
+readonly TEST_DIR
 
 cleanup() {
     rm -rf "${TEST_DIR}"
@@ -74,11 +76,11 @@ run_generator() {
     printf '%s\n' "${output}"
 }
 
-usb_config="$(
-    export TEST_CONNECTION_MODE=usb
-    export TEST_UPS_NAME=Office_UPS
-    run_generator usb
-)"
+usb_config="$({
+    TEST_CONNECTION_MODE=usb \
+        TEST_UPS_NAME=Office_UPS \
+        run_generator usb
+})"
 assert_contains "${usb_config}" "UPSNAME Office_UPS"
 assert_contains "${usb_config}" "UPSCABLE usb"
 assert_contains "${usb_config}" "UPSTYPE usb"
@@ -91,14 +93,14 @@ assert_contains "${usb_config}" "BATTERYLEVEL 0"
 assert_contains "${usb_config}" "MINUTES 0"
 assert_contains "${usb_config}" "KILLDELAY 0"
 
-network_config="$(
-    export TEST_CONNECTION_MODE=network
-    export TEST_NETWORK_HOST=ups-server.local
-    export TEST_NETWORK_PORT=4551
-    export TEST_UPS_NAME=Remote-UPS
-    export TEST_POLL_INTERVAL=15
-    run_generator network
-)"
+network_config="$({
+    TEST_CONNECTION_MODE=network \
+        TEST_NETWORK_HOST=ups-server.local \
+        TEST_NETWORK_PORT=4551 \
+        TEST_UPS_NAME=Remote-UPS \
+        TEST_POLL_INTERVAL=15 \
+        run_generator network
+})"
 assert_contains "${network_config}" "UPSNAME Remote-UPS"
 assert_contains "${network_config}" "UPSCABLE ether"
 assert_contains "${network_config}" "UPSTYPE net"
