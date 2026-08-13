@@ -38,11 +38,11 @@ jobs:
         id: normalize
         shell: bash
         env:
-          APP_IMAGE: ${{ steps.info.outputs.image }}
-          APP_VERSION: ${{ steps.info.outputs.version }}
-          APP_NAME: ${{ steps.info.outputs.name }}
-          APP_DESCRIPTION: ${{ steps.info.outputs.description }}
-          APP_URL: ${{ steps.info.outputs.url }}
+          APP_IMAGE: ${{ fromJSON(steps.info.outputs.image) }}
+          APP_VERSION: ${{ fromJSON(steps.info.outputs.version) }}
+          APP_NAME: ${{ fromJSON(steps.info.outputs.name) }}
+          APP_DESCRIPTION: ${{ fromJSON(steps.info.outputs.description) }}
+          APP_URL: ${{ fromJSON(steps.info.outputs.url) }}
         run: |
           echo "image_name=${APP_IMAGE##*/}" >> "${GITHUB_OUTPUT}"
           echo "registry_prefix=${APP_IMAGE%/*}" >> "${GITHUB_OUTPUT}"
